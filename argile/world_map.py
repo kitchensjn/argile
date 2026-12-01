@@ -204,18 +204,18 @@ class WorldMap:
             Shape is #epochs x #demes
         """
 
-        rows = np.searchsorted(world_map.suitability_epochs, world_map.combined_epochs, side="right") - 1
-        return world_map.suitabilities[rows]
+        rows = np.searchsorted(self.suitability_epochs, self.combined_epochs, side="right") - 1
+        return self.suitabilities[rows]
 
     def get_connection_migration_modifier_at_time(self, id, time):
         connection_index = np.where(self.connections["id"]==id)[0][0]
         epoch_index = np.where(self.migration_modifier_epochs<=time)[0][-1]
-        migration_modifier = self.migration_modifier[epoch_index][connection_index]
+        migration_modifier = self.migration_modifiers[epoch_index][connection_index]
         return migration_modifier
 
     def get_all_connection_migration_modifiers_at_time(self, time):
         epoch_index = np.where(self.migration_modifier_epochs<=time)[0][-1]
-        migration_modifiers = self.migration_modifier[epoch_index]
+        migration_modifiers = self.migration_modifiers[epoch_index]
         return migration_modifiers
 
     def _build_migration_modifiers_array(self):

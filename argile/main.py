@@ -181,6 +181,7 @@ def run_for_parameters(
         samples_path,
         trees_dir_path,
         chop_time=None,
+        interpolate_suitability_timesteps=0,
         ignore_uncoalesced=False
     ):
 
@@ -188,6 +189,9 @@ def run_for_parameters(
     connections = pd.read_csv(connections_path, sep="\t")
     samples = pd.read_csv(samples_path, sep="\t")
     world_map = WorldMap(demes, connections, samples)
+
+    if interpolate_suitability_timesteps > 0:
+        world_map.linearly_interpolate_suitabilties(timesteps=interpolate_suitability_timesteps)
 
     sample_locations_array = world_map.sample_locations
     sample_ids = np.array(world_map.samples["id"])
@@ -229,6 +233,7 @@ def run(
         samples_path,
         trees_dir_path,
         chop_time=None,
+        interpolate_suitability_timesteps=0,
         ignore_uncoalesced=False,
         output_file=None,
         verbose=False
@@ -270,6 +275,9 @@ def run(
     connections = pd.read_csv(connections_path, sep="\t")
     samples = pd.read_csv(samples_path, sep="\t")
     world_map = WorldMap(demes, connections, samples)
+
+    if interpolate_suitability_timesteps > 0:
+        world_map.linearly_interpolate_suitabilties(timesteps=interpolate_suitability_timesteps)
 
     sample_locations_array = world_map.sample_locations
     sample_ids = np.array(world_map.samples["id"])
@@ -324,9 +332,19 @@ def run(
         method="L-BFGS-B"
     )
 
-    final = res.x.copy()
-    for p in range(len(world_map.parameters)):
-        if world_map.parameters[p] != "alpha":
-            final[p] = np.exp(final[p])
+    if output_file is not None:
+        with open(output_file, "a") as out:
+            out.write("\n")
+            final = res.x.copy()
+            for p in range(len(world_map.parameters)):
+                if world_map.parameters[p] != "alpha":
+                    final[p] = np.exp(final[p])
+                    out.write(f"{final[p]}\t")
+            out.write(f"{-res.fun}")
+    else:
+        final = res.x.copy()
+        for p in range(len(world_map.parameters)):
+            if world_map.parameters[p] != "alpha":
+                final[p] = np.exp(final[p])
 
     return final, -res.fun
