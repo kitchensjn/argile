@@ -252,8 +252,8 @@ class WorldMap:
             Shape is #epochs x #demes
         """
 
-        rows = np.searchsorted(world_map.migration_modifier_epochs, world_map.combined_epochs, side="right") - 1
-        return world_map.migration_modifiers[rows]
+        rows = np.searchsorted(self.migration_modifier_epochs, self.combined_epochs, side="right") - 1
+        return self.migration_modifiers[rows]
 
     def _build_sample_locations_array(self):
         """Formats the sample locations into probability distribution vectors
