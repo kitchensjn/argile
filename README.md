@@ -1,4 +1,6 @@
-![argile logo](https://github.com/kitchensjn/argile/blob/main/logo.png)
+<p align="center">
+  <img alt="argile logo" src="https://raw.githubusercontent.com/kitchensjn/argile/master/logo.png">
+</p>
 
 `argile` (formerly `terracotta`) is a Python package for estimating migration surfaces and the locations of genetic ancestors from gene trees. The latest release is available either here on GitHub or through [PyPI](https://pypi.org/project/argile/). See [example_dataset/](https://github.com/kitchensjn/argile/tree/main/example_dataset) for details about file formats.
 
