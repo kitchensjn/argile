@@ -215,6 +215,8 @@ def run_for_parameters(
         ignore_uncoalesced=ignore_uncoalesced
     )
 
+    max_branch_length = max([max(epoch) for epoch in unique_branch_lengths])
+    
     return calc_composite_likelihood_for_parameters(
         parameters,
         world_map,
@@ -223,9 +225,9 @@ def run_for_parameters(
         node_epoch,
         ids_asc_time,
         sample_locations_array_log,
-        sample_ids
+        sample_ids,
+        max_branch_length
     )
-
 
 def run(
         demes_path,
