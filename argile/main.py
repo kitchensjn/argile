@@ -119,8 +119,9 @@ def _run_from_minimize(
         branch_above,
         node_epoch,
         ids_asc_time,
-        sample_locations_array_log,
+        sample_locations_array,
         sample_ids,
+        max_branch_length,
         output_file,
         verbose
     ):
@@ -140,7 +141,7 @@ def _run_from_minimize(
         Arrays containing the epochs of each node, one array per tree
     ids_asc_time : list
         Arrays of nodes IDs in time ascending order, one array per tree
-    sample_locations_array_log : numpy.ndarray
+    sample_locations_array : numpy.ndarray
         Probability distribution vector for each sample location (generally 0 in all demes except one)
     sample_ids : numpy.ndarray
         Order of sample IDs for `sample_locations_array`
@@ -168,8 +169,9 @@ def _run_from_minimize(
         branch_above,
         node_epoch,
         ids_asc_time,
-        sample_locations_array_log,
+        sample_locations_array,
         sample_ids,
+        max_branch_length,
         output_file,
         verbose
     )
@@ -193,10 +195,7 @@ def run_for_parameters(
     if interpolate_suitability_timesteps > 0:
         world_map.linearly_interpolate_suitabilties(timesteps=interpolate_suitability_timesteps)
 
-    sample_locations_array = world_map.sample_locations
     sample_ids = np.array(world_map.samples["id"])
-    sample_locations_array = np.maximum(sample_locations_array, 1e-99)
-    sample_locations_array_log = np.log(sample_locations_array)
 
     if trees_dir_path[-1] != "/":
         trees_dir_path += "/"
@@ -224,7 +223,7 @@ def run_for_parameters(
         branch_above,
         node_epoch,
         ids_asc_time,
-        sample_locations_array_log,
+        world_map.sample_locations,
         sample_ids,
         max_branch_length
     )
@@ -281,10 +280,7 @@ def run(
     if interpolate_suitability_timesteps > 0:
         world_map.linearly_interpolate_suitabilties(timesteps=interpolate_suitability_timesteps)
 
-    sample_locations_array = world_map.sample_locations
     sample_ids = np.array(world_map.samples["id"])
-    sample_locations_array = np.maximum(sample_locations_array, 1e-99)
-    sample_locations_array_log = np.log(sample_locations_array)
 
     if trees_dir_path[-1] != "/":
         trees_dir_path += "/"
@@ -302,6 +298,8 @@ def run(
         epochs=world_map.combined_epochs,
         ignore_uncoalesced=ignore_uncoalesced
     )
+
+    max_branch_length = max([max(epoch) for epoch in unique_branch_lengths])
 
     start = []
     bounds = []
@@ -326,8 +324,9 @@ def run(
             branch_above,
             node_epoch,
             ids_asc_time,
-            sample_locations_array_log,
+            world_map.sample_locations,
             sample_ids,
+            max_branch_length,
             output_file,
             verbose
         ),
