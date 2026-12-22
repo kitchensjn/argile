@@ -1,4 +1,16 @@
 --------------------
+[0.0.9] - 2026-XX-XX
+--------------------
+
+Vectors scaled in natural space rather than storing in log space
+
+`sample_locations_array` parameter in `calc_composite_likelihood_for_parameters()` now in natural rather than log space
+
+Faster binary exponentiation thanks to matrix-vector multiplication
+
+
+
+--------------------
 [0.0.8] - 2026-12-18
 --------------------
 
