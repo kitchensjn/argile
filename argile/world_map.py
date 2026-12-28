@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import warnings
+import copy
 
 
 def _parse_value(token, reserved=("coefficient", "alpha")):
@@ -124,7 +125,6 @@ class WorldMap:
         self.suitabilities = self._build_suitabilities_array()
 
         self.migration_modifier_epochs = [0]
-        migration_modifier_variables = []
         for modifier_string in self.connections["migration_modifier"]:
             epoch_formatter = modifier_string.replace(",", ":").split(":")
             for t in range(0, len(epoch_formatter), 2):
@@ -327,7 +327,7 @@ class WorldMap:
         return sample_locations_array
     
     def _build_numeric_modifiers(self):
-        """Builds `constant` and `indices` on the combined epochs
+        """Builds `constants` and `indices` on the combined epochs
 
         `modifier_param` is -1 where the modifier is a constant (stored in `modifier_constant`),
         otherwise the index of the variable in `parameters`. Must be rerun if `combined_epochs` changes.

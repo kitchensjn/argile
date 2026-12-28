@@ -1,4 +1,6 @@
 import numpy as np
+import math
+
 
 def deconstruct_tree(tree, epochs, ignore_uncoalesced=False):
     """Converts a `tskit.Tree` into primitive elements that can be passed to numba

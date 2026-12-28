@@ -89,7 +89,7 @@ def run_for_parameters(
     world_map = WorldMap(demes, connections, samples)
 
     if interpolate_suitability_timesteps > 0:
-        world_map.linearly_interpolate_suitabilities(timesteps=interpolate_suitability_timesteps)
+        world_map = world_map.linearly_interpolate_suitabilities(timesteps=interpolate_suitability_timesteps)
 
     sample_ids = np.array(world_map.samples["id"])
 
@@ -174,7 +174,7 @@ def run(
     world_map = WorldMap(demes, connections, samples)
 
     if interpolate_suitability_timesteps > 0:
-        world_map.linearly_interpolate_suitabilities(timesteps=interpolate_suitability_timesteps)
+        world_map = world_map.linearly_interpolate_suitabilities(timesteps=interpolate_suitability_timesteps)
 
     sample_ids = np.array(world_map.samples["id"])
 
