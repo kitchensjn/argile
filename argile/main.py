@@ -1,10 +1,8 @@
 import numpy as np
 import pandas as pd
 import tskit
-from scipy.linalg import eig
-from scipy.optimize import minimize, shgo
+from scipy.optimize import minimize
 from glob import glob
-import math
 from .world_map import WorldMap
 from .likelihood import calc_composite_likelihood_for_parameters
 

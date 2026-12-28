@@ -1,5 +1,4 @@
 import numpy as np
-from numpy.linalg import matrix_power
 from numba import njit, prange
 import scipy
 import scipy.linalg

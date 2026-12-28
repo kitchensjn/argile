@@ -25,7 +25,9 @@ def _format_parameter_string(s):
         if epochs[sorted_epochs[0]] != 0:
             formatted += "0:0,"
         for e in sorted_epochs:
-            formatted += f"{epochs[e]}:{parameters[e]},"
+            if not float(epochs[e]).is_integer():
+                raise RuntimeWarning(f"Float time detected: {epochs[e]}. Converting to integer: {int(round(float(epochs[e])))}.")
+            formatted += f"{int(round(float(epochs[e])))}:{parameters[e]},"
         return formatted[:-1]
     elif s == "nan":
         raise RuntimeError(f"String `{s}` cannot be formatted.")
@@ -61,7 +63,7 @@ class WorldMap:
         Available variables within the map, including the default migration rate ("coefficient") and any variables in the `migration.migration_modifier` column
     """
 
-    def __init__(self, demes, connections, samples=None, interpolate_suitability=False):
+    def __init__(self, demes, connections, samples=None):
         """Initializes the WorldMap object
 
         Parameters
@@ -94,7 +96,7 @@ class WorldMap:
         for suitability_string in self.demes["suitability"]:
             epoch_formatter = suitability_string.replace(",", ":").split(":")
             for epoch_assignment in epoch_formatter[::2]:
-                epoch_assignment = int(float(epoch_assignment))
+                epoch_assignment = int(epoch_assignment)
                 if epoch_assignment not in self.suitability_epochs:
                     self.suitability_epochs.append(epoch_assignment)
         self.suitability_epochs = np.sort(self.suitability_epochs)
@@ -106,7 +108,7 @@ class WorldMap:
         for modifier_string in self.connections["migration_modifier"]:
             epoch_formatter = modifier_string.replace(",", ":").split(":")
             for t in range(0, len(epoch_formatter), 2):
-                epoch_assignment = int(float(epoch_formatter[t]))
+                epoch_assignment = int(epoch_formatter[t])
                 if epoch_assignment not in self.migration_modifier_epochs:
                     self.migration_modifier_epochs.append(epoch_assignment)
         self.migration_modifier_epochs = np.sort(self.migration_modifier_epochs)
@@ -143,7 +145,7 @@ class WorldMap:
             suitability_string = suitability_string.split(",")
             for e in range(len(suitability_string)):
                 time, suit = suitability_string[e].split(":")
-                time = float(time)
+                time = int(time)
                 suit = float(suit)
                 if (len(suitability_string) > (e+1)):
                     next_time = float(suitability_string[e+1].split(":")[0])
@@ -271,7 +273,7 @@ class WorldMap:
             sample_locations_array[i,self.demes.loc[self.demes["id"]==sample["deme"]].index[0]] = 1
         return sample_locations_array
     
-    def linearly_interpolate_suitabilties(self, timesteps):
+    def linearly_interpolate_suitabilities(self, timesteps):
         """Adds extra timepoints between epochs to smooth the transition between suitability values
 
         Parameters
