@@ -10,6 +10,8 @@ Faster binary exponentiation thanks to matrix-vector multiplication
 
 Integer epoch times now explicitly converted and warned
 
+Removed `interpolate_suitability` parameter from `WorldMap` as it was not used
+
 Fix typo in `linearly_interpolate_suitabilties()` to `linearly_interpolate_suitabilities()`
 
 Add warning about epoch times being dropped when multiple round to the same integer time (10.1 and 10.2 both result in 10. Only 10.2's value will be kept.)
