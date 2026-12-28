@@ -21,14 +21,20 @@ def _format_parameter_string(s):
         split_string = s.replace(",", ":").split(":")
         epochs = np.array(split_string[::2]).astype(float)
         parameters = np.array(split_string[1::2])
-        sorted_epochs = np.argsort(epochs)
+        order = np.argsort(epochs, kind="stable")
+        int_epochs = epochs[order].astype(int)
+        last = np.r_[int_epochs[1:] != int_epochs[:-1], True]         # True at the end of each run of equal values
+        keep_int_epochs = order[last]
         formatted = ""
-        if epochs[sorted_epochs[0]] != 0:
+        if epochs[keep_int_epochs[0]] != 0:
             formatted += "0:0,"
-        for e in sorted_epochs:
+        previous_epoch = -1
+        for e in keep_int_epochs:
             if not float(epochs[e]).is_integer():
-                warnings.warn(f"Float time detected: {epochs[e]}. Converting to integer: {int(epochs[e])}.")
+                warnings.warn(f"Float time detected: {epochs[e]}. Converting to integer (rounding down): {int(epochs[e])}.")
             formatted += f"{int(epochs[e])}:{parameters[e]},"
+        if len(keep_int_epochs) != len(epochs):
+            warnings.warn(f"When converting epoch times to integers, multiple epochs with the same time. Keeping only the last per unique time.")
         return formatted[:-1]
     elif s == "nan":
         raise RuntimeError(f"String `{s}` cannot be formatted.")
