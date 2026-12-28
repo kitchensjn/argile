@@ -4,14 +4,9 @@ import numpy as np
 def _modifier_values(world_map, parameters):
     """Numeric value of every migration modifier in every combined epoch (#epochs x #connections)"""
 
-    mods = world_map.migration_modifiers_by_combined_epochs()
-    values = np.empty(mods.shape, dtype="float64")
-    for name in np.unique(mods):
-        if name in world_map.parameters:
-            value = parameters[world_map.parameters.index(name)]
-        else:
-            value = float(name)
-        values[mods == name] = value
+    values = world_map.modifier_constant.copy()
+    is_variable = world_map.modifier_param >= 0
+    values[is_variable] = np.asarray(parameters, dtype="float64")[world_map.modifier_param[is_variable]]
     return values
 
 def build_transition_matrices(world_map, parameters, direction="backward"):

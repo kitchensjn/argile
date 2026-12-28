@@ -55,6 +55,24 @@ def _format_parameter_string(s):
         return formatted[:-1]
     return f"0:{_parse_value(s)}"
 
+def _build_numeric_modifiers(self):
+    """Builds `constant` and `indices` on the combined epochs
+
+    `modifier_param` is -1 where the modifier is a constant (stored in `modifier_constant`),
+    otherwise the index of the variable in `parameters`. Must be rerun if `combined_epochs` changes.
+    """
+
+    modifiers = self.migration_modifiers_by_combined_epochs()
+    constants = np.zeros(modifiers.shape, dtype="float64")
+    indices = np.full(modifiers.shape, -1, dtype="int64")
+    for token in np.unique(modifiers):
+        selected = modifiers == token
+        if token in self.parameters[1:]:
+            indices[selected] = self.parameters.index(token)
+        else:
+            constants[selected] = float(token)
+    return constants, indices
+
 
 class WorldMap:
     """Stores a map of the demes
@@ -147,6 +165,7 @@ class WorldMap:
                 if isinstance(v, str) and v not in names:
                     names.append(v)
         self.parameters = ["coefficient"] + names
+        self.modifier_constant, self.modifier_param = self._build_numeric_modifiers()
     
         self.samples = None
         self.sample_locations = None
@@ -169,7 +188,12 @@ class WorldMap:
             for e in range(len(suitability_string)):
                 time, suit = suitability_string[e].split(":")
                 time = int(time)
-                suit = float(suit)
+                
+                try:
+                    suit = float(suit)
+                except ValueError:
+                    raise ValueError(f"Suitability `{suit}` of deme {self.demes['id'].iloc[j]} must be a number. Variables are only allowed in `migration_modifier`.")
+
                 if (len(suitability_string) > (e+1)):
                     next_time = float(suitability_string[e+1].split(":")[0])
                     relevant_epochs = np.where((self.suitability_epochs>=time)&(self.suitability_epochs<next_time))[0]
@@ -335,3 +359,4 @@ class WorldMap:
             self.combined_epochs = np.concatenate((self.suitability_epochs, self.migration_modifier_epochs))
             self.combined_epochs = np.unique(self.combined_epochs)
             self.combined_epoch_durations = np.diff(self.combined_epochs, append=(self.combined_epochs[-1]-1))
+            self.modifier_constant, self.modifier_param = self._build_numeric_modifiers()
