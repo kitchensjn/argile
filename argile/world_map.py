@@ -153,6 +153,7 @@ class WorldMap:
         self.sample_locations = None
         if samples is not None:
             self.samples = samples.copy()
+            self._validate_samples()
             self.sample_locations = self._build_sample_locations_array()
     
     def _build_suitabilities_array(self):
@@ -285,6 +286,25 @@ class WorldMap:
 
         rows = np.searchsorted(self.migration_modifier_epochs, self.combined_epochs, side="right") - 1
         return self.migration_modifiers[rows]
+
+    def _validate_samples(self):
+        """Checks the samples table before it is used to build `sample_locations`
+
+        Sample IDs are tskit node IDs that the likelihood uses as array indices, so they must be
+        unique non-negative integers. Duplicates would silently overwrite each other.
+        """
+
+        missing = {"id", "deme"} - set(self.samples.columns)
+        if missing:
+            raise ValueError(f"The samples table is missing required column(s): {sorted(missing)}.")
+        if self.samples[["id", "deme"]].isna().any().any():
+            raise ValueError("The samples table has missing values in the `id` or `deme` column.")
+        ids = self.samples["id"]
+        if (not pd.api.types.is_numeric_dtype(ids)) or (ids % 1 != 0).any() or (ids < 0).any():
+            raise ValueError("Sample `id`s must be non-negative integers (tskit node IDs).")
+        duplicated = ids[ids.duplicated()].unique()
+        if len(duplicated) > 0:
+            raise ValueError(f"Sample `id`s must be unique, but these appear more than once: {duplicated[:5].tolist()}.")
 
     def _build_sample_locations_array(self):
         """Formats the sample locations into probability distribution vectors
