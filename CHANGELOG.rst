@@ -10,6 +10,8 @@ Faster binary exponentiation thanks to matrix-vector multiplication
 
 Integer epoch times now explicitly converted and warned
 
+Fix typo in `linearly_interpolate_suitabilties()` to `linearly_interpolate_suitabilities()`
+
 
 
 --------------------
