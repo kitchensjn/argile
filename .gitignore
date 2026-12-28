@@ -21,3 +21,4 @@ old/
 dist/
 argile.egg-info/
 testing.py
+test_script.py
