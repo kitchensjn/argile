@@ -1,7 +1,6 @@
 import numpy as np
 from numba import njit, prange
-import scipy
-import scipy.linalg
+from scipy.linalg import expm
 from .migration_matrix import build_transition_matrices
 
 
@@ -183,7 +182,7 @@ def calc_composite_likelihood_for_parameters(
     """
 
     backward_transition_matrices = build_transition_matrices(world_map=world_map, parameters=parameters, direction="backward")
-    exponentiated = np.array([scipy.linalg.expm(q) for q in backward_transition_matrices])
+    exponentiated = np.array([expm(q) for q in backward_transition_matrices])
     binary_powers = _build_binary_powers(exponentiated, max_branch_length)
 
     pop_sizes = np.maximum(world_map.suitabilities_by_combined_epochs(), 1e-99)

@@ -20,6 +20,8 @@ Add warning about epoch times being dropped when multiple round to the same inte
 
 Samples are validated to make sure the format is proper (no duplicates, etc...)
 
+Moved `deconstruct_tree` and `deconstruct_trees` to `trees.py` submodule
+
 
 
 

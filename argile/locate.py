@@ -1,6 +1,6 @@
 import numpy as np
 from scipy import linalg
-from .main import deconstruct_tree
+from .trees import deconstruct_tree
 from .migration_matrix import build_transition_matrices
 
 
