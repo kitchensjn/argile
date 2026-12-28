@@ -27,8 +27,8 @@ def _format_parameter_string(s):
             formatted += "0:0,"
         for e in sorted_epochs:
             if not float(epochs[e]).is_integer():
-                warnings.warn(f"Float time detected: {epochs[e]}. Converting to integer: {int(round(float(epochs[e])))}.")
-            formatted += f"{int(round(float(epochs[e])))}:{parameters[e]},"
+                warnings.warn(f"Float time detected: {epochs[e]}. Converting to integer: {int(epochs[e])}.")
+            formatted += f"{int(epochs[e])}:{parameters[e]},"
         return formatted[:-1]
     elif s == "nan":
         raise RuntimeError(f"String `{s}` cannot be formatted.")
