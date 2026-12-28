@@ -1,5 +1,5 @@
 id	deme_0	deme_1	migration_modifier
-0	0	1	1
+0	0	1	1e-3
 1	0	2	1
 2	0	3	r0
 3	0	4	r0

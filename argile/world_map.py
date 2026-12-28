@@ -3,6 +3,19 @@ import pandas as pd
 import warnings
 
 
+def _parse_value(token, reserved=("coefficient", "alpha")):
+    """Return a float for a constant, or the name (str) for a variable."""
+    token = token.strip()
+    try:
+        value = float(token)
+    except ValueError:
+        if not token.isidentifier() or token in reserved:
+            raise ValueError(f"`{token}` is not a number or a usable variable name.")
+        return token
+    if not np.isfinite(value) or value < 0:
+        raise ValueError(f"constant `{token}` must be finite and >= 0.")
+    return value
+
 def _format_parameter_string(s):
     """Formats the parameter string to match expected time:value format
 
@@ -17,28 +30,30 @@ def _format_parameter_string(s):
         Formatted parameter string
     """
 
-    if ":" in s:
+    if pd.isna(s):
+        raise RuntimeError(f"String `{s}` cannot be formatted. Empty values are not allowed.")
+    elif ":" in s:
         split_string = s.replace(",", ":").split(":")
         epochs = np.array(split_string[::2]).astype(float)
+        if (epochs < 0).any():
+            raise RuntimeError(f"Negative epoch times found in `{s}`. Epoch times must always be >= 0.")
         parameters = np.array(split_string[1::2])
         order = np.argsort(epochs, kind="stable")
         int_epochs = epochs[order].astype(int)
-        last = np.r_[int_epochs[1:] != int_epochs[:-1], True]         # True at the end of each run of equal values
+        last = np.r_[int_epochs[1:] != int_epochs[:-1], True]
         keep_int_epochs = order[last]
         formatted = ""
-        if epochs[keep_int_epochs[0]] != 0:
+        if int_epochs[keep_int_epochs[0]] != 0:
             formatted += "0:0,"
-        previous_epoch = -1
         for e in keep_int_epochs:
             if not float(epochs[e]).is_integer():
-                warnings.warn(f"Float time detected: {epochs[e]}. Converting to integer (rounding down): {int(epochs[e])}.")
-            formatted += f"{int(epochs[e])}:{parameters[e]},"
+                warnings.warn(f"Float time detected: {epochs[e]}. Converting to integer (rounding down): {int_epochs[e]}.")
+            val = _parse_value(parameters[e])
+            formatted += f"{int_epochs[e]}:{val},"
         if len(keep_int_epochs) != len(epochs):
-            warnings.warn(f"When converting epoch times to integers, multiple epochs with the same time. Keeping only the last per unique time.")
+            warnings.warn(f"When converting epoch times in `{s}` to integers, multiple epochs with the same time. Keeping only the latest per unique time.")
         return formatted[:-1]
-    elif s == "nan":
-        raise RuntimeError(f"String `{s}` cannot be formatted.")
-    return f"0:{s}"
+    return f"0:{_parse_value(s)}"
 
 
 class WorldMap:
@@ -83,8 +98,6 @@ class WorldMap:
             From samples.tsv file (optional)
         """
 
-        self.parameters = ["coefficient"]
-
         self.demes = demes.copy()  
         self.demes["suitability"] = self.demes["suitability"].astype(str)
         formatted_suitability_strings = []
@@ -126,11 +139,14 @@ class WorldMap:
         self.combined_epochs = np.unique(self.combined_epochs)
         self.combined_epoch_durations = np.diff(self.combined_epochs, append=(self.combined_epochs[-1]-1))
 
-        modifiers = np.unique(self.migration_modifiers)
-        if len(modifiers) > 1:
-            for mod in modifiers:
-                if any(char.isalpha() for char in mod):
-                    self.parameters.append(mod)
+        names = []
+        for s in self.connections["migration_modifier"]:
+            for piece in s.split(","):
+                time, token = piece.split(":")
+                v = _parse_value(token)
+                if isinstance(v, str) and v not in names:
+                    names.append(v)
+        self.parameters = ["coefficient"] + names
     
         self.samples = None
         self.sample_locations = None
