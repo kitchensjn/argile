@@ -8,6 +8,8 @@ Vectors scaled in natural space rather than storing in log space
 
 Faster binary exponentiation thanks to matrix-vector multiplication
 
+Integer epoch times now explicitly converted and warned
+
 
 
 --------------------
