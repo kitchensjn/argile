@@ -295,6 +295,8 @@ class WorldMap:
             Probability distribution vector for each sample location (generally 0 in all demes except one)
         """
 
+        if (self.samples is None):
+            raise RuntimeError("No samples provided. Check that you've added samples to your WorldMap.")
         row_of_deme = {deme_id: k for k, deme_id in enumerate(self.demes["id"])}
         try:
             columns = [row_of_deme[d] for d in self.samples["deme"]]
@@ -303,47 +305,6 @@ class WorldMap:
         sample_locations_array = np.zeros((len(self.samples), len(self.demes)), dtype="float64")
         sample_locations_array[np.arange(len(self.samples)), columns] = 1
         return sample_locations_array
-    
-    def linearly_interpolate_suitabilities(self, timesteps):
-        """Adds extra timepoints between epochs to smooth the transition between suitability values
-
-        Parameters
-        ----------
-        timesteps: int
-        """
-        
-        if (timesteps < 0) or (not isinstance(timesteps, int)):
-            raise ValueError("`timesteps` must be a natural number (non-negative integer).")
-        
-        if timesteps > 0:
-
-            suitability_epochs = []
-            suitabilities = []
-            already_included = list(self.suitability_epochs)
-            for i in range(len(self.suitability_epochs)-1):
-                a = self.suitability_epochs[i]
-                b = self.suitability_epochs[i+1]
-
-                suitability_epochs.append(a)
-                suitabilities.append(self.suitabilities[i])
-
-                step = (b - a) / (timesteps + 1)
-                for j in range(1, timesteps + 1):
-                    virtual = round(a + step * j)
-                    if (virtual not in already_included):
-                        suitability_epochs.append(virtual)
-                        suitabilities.append(self.suitabilities[i]*(((timesteps+1)-j)/(timesteps+1)) + self.suitabilities[i+1]*(j/(timesteps+1)))
-                        already_included.append(virtual)
-            suitability_epochs.append(self.suitability_epochs[-1])
-            suitabilities.append(self.suitabilities[-1])
-
-            self.suitability_epochs = np.array(suitability_epochs)
-            self.suitabilities = np.array(suitabilities)
-
-            self.combined_epochs = np.concatenate((self.suitability_epochs, self.migration_modifier_epochs))
-            self.combined_epochs = np.unique(self.combined_epochs)
-            self.combined_epoch_durations = np.diff(self.combined_epochs, append=(self.combined_epochs[-1]-1))
-            self.modifier_constant, self.modifier_param = self._build_numeric_modifiers()
     
     def _build_numeric_modifiers(self):
         """Builds `constant` and `indices` on the combined epochs
@@ -362,3 +323,47 @@ class WorldMap:
             else:
                 constants[selected] = float(token)
         return constants, indices
+
+    def linearly_interpolate_suitabilities(self, timesteps):
+        """Adds extra timepoints between epochs to smooth the transition between suitability values
+
+        Parameters
+        ----------
+        timesteps: int
+        """
+        
+        if (timesteps < 0) or (not isinstance(timesteps, int)):
+            raise ValueError("`timesteps` must be a natural number (non-negative integer).")
+        
+
+        new = copy.deepcopy(self)
+        if timesteps > 0:
+
+            suitability_epochs = []
+            suitabilities = []
+            already_included = list(new.suitability_epochs)
+            for i in range(len(new.suitability_epochs)-1):
+                a = new.suitability_epochs[i]
+                b = new.suitability_epochs[i+1]
+
+                suitability_epochs.append(a)
+                suitabilities.append(new.suitabilities[i])
+
+                step = (b - a) / (timesteps + 1)
+                for j in range(1, timesteps + 1):
+                    virtual = round(a + step * j)
+                    if (virtual not in already_included):
+                        suitability_epochs.append(virtual)
+                        suitabilities.append(new.suitabilities[i]*(((timesteps+1)-j)/(timesteps+1)) + new.suitabilities[i+1]*(j/(timesteps+1)))
+                        already_included.append(virtual)
+            suitability_epochs.append(new.suitability_epochs[-1])
+            suitabilities.append(new.suitabilities[-1])
+
+            new.suitability_epochs = np.array(suitability_epochs)
+            new.suitabilities = np.array(suitabilities)
+
+            new.combined_epochs = np.concatenate((new.suitability_epochs, new.migration_modifier_epochs))
+            new.combined_epochs = np.unique(new.combined_epochs)
+            new.combined_epoch_durations = np.diff(new.combined_epochs, append=(new.combined_epochs[-1]-1))
+            new.modifier_constant, new.modifier_param = new._build_numeric_modifiers()
+        return new
