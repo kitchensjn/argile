@@ -18,6 +18,7 @@ Fix typo in `linearly_interpolate_suitabilties()` to `linearly_interpolate_suita
 
 Add warning about epoch times being dropped when multiple round to the same integer time (10.1 and 10.2 both result in 10. Only 10.2's value will be kept.)
 
+Samples are validated to make sure the format is proper (no duplicates, etc...)
 
 
 
