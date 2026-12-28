@@ -55,24 +55,6 @@ def _format_parameter_string(s):
         return formatted[:-1]
     return f"0:{_parse_value(s)}"
 
-def _build_numeric_modifiers(self):
-    """Builds `constant` and `indices` on the combined epochs
-
-    `modifier_param` is -1 where the modifier is a constant (stored in `modifier_constant`),
-    otherwise the index of the variable in `parameters`. Must be rerun if `combined_epochs` changes.
-    """
-
-    modifiers = self.migration_modifiers_by_combined_epochs()
-    constants = np.zeros(modifiers.shape, dtype="float64")
-    indices = np.full(modifiers.shape, -1, dtype="int64")
-    for token in np.unique(modifiers):
-        selected = modifiers == token
-        if token in self.parameters[1:]:
-            indices[selected] = self.parameters.index(token)
-        else:
-            constants[selected] = float(token)
-    return constants, indices
-
 
 class WorldMap:
     """Stores a map of the demes
@@ -313,11 +295,13 @@ class WorldMap:
             Probability distribution vector for each sample location (generally 0 in all demes except one)
         """
 
-        if (self.samples is None):
-            raise RuntimeError("No samples provided. Check that you've added samples to your WorldMap.")
+        row_of_deme = {deme_id: k for k, deme_id in enumerate(self.demes["id"])}
+        try:
+            columns = [row_of_deme[d] for d in self.samples["deme"]]
+        except KeyError as e:
+            raise ValueError(f"Sample refers to deme {e.args[0]}, which is not in the demes table.")
         sample_locations_array = np.zeros((len(self.samples), len(self.demes)), dtype="float64")
-        for i, sample in self.samples.iterrows():
-            sample_locations_array[i,self.demes.loc[self.demes["id"]==sample["deme"]].index[0]] = 1
+        sample_locations_array[np.arange(len(self.samples)), columns] = 1
         return sample_locations_array
     
     def linearly_interpolate_suitabilities(self, timesteps):
@@ -360,3 +344,21 @@ class WorldMap:
             self.combined_epochs = np.unique(self.combined_epochs)
             self.combined_epoch_durations = np.diff(self.combined_epochs, append=(self.combined_epochs[-1]-1))
             self.modifier_constant, self.modifier_param = self._build_numeric_modifiers()
+    
+    def _build_numeric_modifiers(self):
+        """Builds `constant` and `indices` on the combined epochs
+
+        `modifier_param` is -1 where the modifier is a constant (stored in `modifier_constant`),
+        otherwise the index of the variable in `parameters`. Must be rerun if `combined_epochs` changes.
+        """
+
+        modifiers = self.migration_modifiers_by_combined_epochs()
+        constants = np.zeros(modifiers.shape, dtype="float64")
+        indices = np.full(modifiers.shape, -1, dtype="int64")
+        for token in np.unique(modifiers):
+            selected = modifiers == token
+            if token in self.parameters[1:]:
+                indices[selected] = self.parameters.index(token)
+            else:
+                constants[selected] = float(token)
+        return constants, indices
