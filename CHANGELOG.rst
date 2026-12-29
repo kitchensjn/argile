@@ -1,5 +1,5 @@
 --------------------
-[0.0.9] - 2026-XX-XX
+[0.0.9] - 2026-12-28
 --------------------
 
 Vectors scaled in natural space rather than storing in log space
