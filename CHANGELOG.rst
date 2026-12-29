@@ -23,8 +23,6 @@ Samples are validated to make sure the format is proper (no duplicates, etc...)
 Moved `deconstruct_tree` and `deconstruct_trees` to `trees.py` submodule
 
 
-
-
 --------------------
 [0.0.8] - 2026-12-18
 --------------------
